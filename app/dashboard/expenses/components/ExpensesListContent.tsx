@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { ExpensesDiotSection } from './ExpensesDiotSection';
 import { ExpensesSummaryCards } from './ExpensesSummaryCards';
 import { ExpensesHeader } from './ExpensesHeader';
 import { ManualExpenseDialog } from './ManualExpenseDialog';
@@ -151,6 +152,12 @@ export function ExpensesListContent(props: ExpensesListContentProps) {
           }
           manualExpenses={manualExpensesForSection.length}
           selectedMonth={selectedMes}
+        />
+
+        <ExpensesDiotSection
+          profileId={selectedProfileId}
+          mes={selectedMes}
+          año={selectedAño}
         />
 
         <ExpensesManualExpensesSection

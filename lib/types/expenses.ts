@@ -76,6 +76,31 @@ export interface GetExpensesResponse {
   };
 }
 
+/** Una fila de GET /api/expenses/diot: totales del mes por RFC, sin IVA. */
+export interface DiotSupplierRow {
+  rfc_emisor: string;
+  nombre_emisor: string | null;
+  num_facturas: number;
+  total_sin_iva: number;
+}
+
+/** Gastos del mes que no entran a la DIOT porque no tienen RFC. */
+export interface DiotSinRfc {
+  num_facturas: number;
+  total_sin_iva: number;
+}
+
+/** Respuesta de GET /api/expenses/diot. */
+export interface DiotReport {
+  data: DiotSupplierRow[];
+  sin_rfc: DiotSinRfc;
+  periodo: {
+    mes: number;
+    año: number;
+  };
+  total_sin_iva: number;
+}
+
 export interface ValidationState {
   rfcVerificado: boolean;
   regimenFiscalVerificado: boolean;
