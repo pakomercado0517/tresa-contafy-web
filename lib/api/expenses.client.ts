@@ -5,6 +5,7 @@ import type {
   DeleteExpenseResponse,
   GetExpensesResponse,
   Expense,
+  DiotReport,
 } from '@/lib/types/expenses';
 
 export interface GetExpensesClientParams {
@@ -39,6 +40,30 @@ export async function getExpensesClient(
   const endpoint = `/api/expenses${queryString ? `?${queryString}` : ''}`;
 
   return apiClient<GetExpensesResponse>(endpoint, {
+    requireAuth: true,
+  });
+}
+
+export interface GetExpensesDiotParams {
+  profileId: string;
+  mes: number;
+  año: number;
+}
+
+/**
+ * Totales DIOT del mes por RFC emisor (sin IVA).
+ * No sale del listado paginado: el backend agrupa el periodo completo.
+ */
+export async function getExpensesDiotClient(
+  params: GetExpensesDiotParams
+): Promise<DiotReport> {
+  const queryParams = new URLSearchParams({
+    profileId: params.profileId,
+    mes: String(params.mes),
+    año: String(params.año),
+  });
+
+  return apiClient<DiotReport>(`/api/expenses/diot?${queryParams.toString()}`, {
     requireAuth: true,
   });
 }

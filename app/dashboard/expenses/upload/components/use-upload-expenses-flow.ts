@@ -281,6 +281,10 @@ export function useUploadExpensesFlow({
 
     setIsProcessing(false);
 
+    if (successCount > 0) {
+      await queryClient.invalidateQueries({ queryKey: ['expenses'] });
+    }
+
     if (errorCount === 0) {
       showDialog(
         '¡Procesamiento exitoso!',
