@@ -1,5 +1,6 @@
 import { apiClient } from './client';
 import { fetchAllPages } from './fetch-all-pages';
+import type { DiotBatchReport, PostDiotBatchRequest } from '@/lib/types/diot-batch';
 import type {
   UploadExpenseResponse,
   DeleteExpenseResponse,
@@ -64,6 +65,36 @@ export async function getExpensesDiotClient(
   });
 
   return apiClient<DiotReport>(`/api/expenses/diot?${queryParams.toString()}`, {
+    requireAuth: true,
+  });
+}
+
+/**
+ * Filas DIOT de 54 campos del mes pagado. El cliente no recalcula impuestos.
+ */
+export async function getExpensesDiotBatchClient(
+  params: GetExpensesDiotParams
+): Promise<DiotBatchReport> {
+  const queryParams = new URLSearchParams({
+    profileId: params.profileId,
+    mes: String(params.mes),
+    año: String(params.año),
+  });
+
+  return apiClient<DiotBatchReport>(`/api/expenses/diot/batch?${queryParams.toString()}`, {
+    requireAuth: true,
+  });
+}
+
+/**
+ * Recalcula el batch con los ajustes vigentes. No persiste nada en el servidor.
+ */
+export async function postExpensesDiotBatchClient(
+  body: PostDiotBatchRequest
+): Promise<DiotBatchReport> {
+  return apiClient<DiotBatchReport>('/api/expenses/diot/batch', {
+    method: 'POST',
+    body: JSON.stringify(body),
     requireAuth: true,
   });
 }
