@@ -11,6 +11,7 @@ import {
   DEFAULT_PERIOD_METRICS,
   type GetMetricsRangeParams,
   type MetricsRangeResponse,
+  type MetricsRangeTotalsResponse,
   type PeriodMetricsResponse,
 } from '@/lib/types/metrics';
 import type { TrendDataPoint, TrendPeriodView } from './invoices';
@@ -105,6 +106,21 @@ export async function getMetricsRangeClient(
   return apiClient<MetricsRangeResponse>(endpoint, {
     requireAuth: true,
     notFoundDefault: emptyDefault,
+  });
+}
+
+/**
+ * Totales consolidados de un rango de meses (Client Component only).
+ * Un 404 indica perfil ajeno o inexistente: no se trata como ceros.
+ */
+export async function getMetricsRangeTotalsClient(
+  params: GetMetricsRangeParams
+): Promise<MetricsRangeTotalsResponse> {
+  const queryParams = new URLSearchParams();
+  appendMetricsRangeQueryParams(queryParams, params);
+
+  return apiClient<MetricsRangeTotalsResponse>(`/api/metrics/totals?${queryParams.toString()}`, {
+    requireAuth: true,
   });
 }
 

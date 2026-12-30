@@ -21,6 +21,7 @@ import {
   listFiltersQueryMatchesUrl,
 } from '@/lib/navigation/resolve-dashboard-list-filters';
 import { getCurrentMonthYearInAppTimezone } from '@/lib/utils/app-calendar';
+import { dashboardHomeQueryKey } from '@/lib/query/query-keys';
 import type { Expense } from '@/lib/types/expenses';
 import type { Profile } from '@/lib/types/profiles';
 import type { Subscription } from '@/lib/types/subscription';
@@ -392,6 +393,7 @@ export function useExpensesListViewModel({
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ['accrued-expenses'] }),
           queryClient.invalidateQueries({ queryKey: ['invoice-metrics'] }),
+          queryClient.invalidateQueries({ queryKey: dashboardHomeQueryKey }),
           queryClient.invalidateQueries({ queryKey: ['expenses'] }),
         ]);
       } else {
@@ -399,6 +401,7 @@ export function useExpensesListViewModel({
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ['expenses'] }),
           queryClient.invalidateQueries({ queryKey: ['invoice-metrics'] }),
+          queryClient.invalidateQueries({ queryKey: dashboardHomeQueryKey }),
         ]);
       }
       dispatchUi({ type: 'delete_success' });
@@ -492,6 +495,7 @@ export function useExpensesListViewModel({
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['accrued-expenses'] }),
         queryClient.invalidateQueries({ queryKey: ['invoice-metrics'] }),
+        queryClient.invalidateQueries({ queryKey: dashboardHomeQueryKey }),
         queryClient.invalidateQueries({ queryKey: ['expenses'] }),
       ]);
       dispatchUi({ type: 'edit_submit_success' });
@@ -515,6 +519,7 @@ export function useExpensesListViewModel({
   const invalidateAfterManualExpense = () => {
     queryClient.invalidateQueries({ queryKey: ['accrued-expenses'] });
     queryClient.invalidateQueries({ queryKey: ['invoice-metrics'] });
+    queryClient.invalidateQueries({ queryKey: dashboardHomeQueryKey });
     queryClient.invalidateQueries({ queryKey: ['expenses'] });
   };
 
