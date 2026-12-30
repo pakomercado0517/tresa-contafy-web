@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { DashboardHeader } from './DashboardHeader';
 import { MetricsCards } from './MetricsCards';
+import { YearToDateMetricsStrip } from './YearToDateMetricsStrip';
 import { RecentInvoicesTable } from './RecentInvoicesTable';
 import { RecentExpensesTable } from './RecentExpensesTable';
 import { RecentTableSkeleton } from './RecentTableSkeleton';
@@ -12,7 +13,11 @@ import { DashboardUpdatingOverlay } from '@/components/common/DashboardUpdatingO
 import type { Invoice } from '@/lib/types/invoices';
 import type { Expense } from '@/lib/types/expenses';
 import { PRODUCT_FEATURES } from '@/lib/constants/product-features';
-import { DEFAULT_PERIOD_METRICS, type PeriodMetricsResponse } from '@/lib/types/metrics';
+import {
+  DEFAULT_PERIOD_METRICS,
+  type MetricsRangeTotalsResponse,
+  type PeriodMetricsResponse,
+} from '@/lib/types/metrics';
 
 const FlowTrendChart = dynamic(
   () => import('./FlowTrendChart').then((mod) => ({ default: mod.FlowTrendChart })),
@@ -47,6 +52,11 @@ export interface DashboardHomeViewProps {
   año: number;
   regimenFiscal?: string;
   metrics?: PeriodMetricsResponse;
+  yearTotals?: MetricsRangeTotalsResponse;
+  yearTotalsMesHasta: number;
+  isYearTotalsLoading?: boolean;
+  yearTotalsErrorMessage?: string | null;
+  onRetryYearTotals?: () => void;
   isContentUpdating?: boolean;
   invoices?: Invoice[];
   isInvoicesLoading?: boolean;
@@ -61,6 +71,11 @@ export function DashboardHomeView({
   año,
   regimenFiscal,
   metrics,
+  yearTotals,
+  yearTotalsMesHasta,
+  isYearTotalsLoading = false,
+  yearTotalsErrorMessage = null,
+  onRetryYearTotals,
   isContentUpdating = false,
   invoices,
   isInvoicesLoading = false,
@@ -95,6 +110,15 @@ export function DashboardHomeView({
         <DashboardHomeIntro userName={userName} profileId={profileId} mes={mes} año={año} />
 
         <MetricsCards metrics={displayMetrics} profileId={profileId} mes={mes} año={año} />
+
+        <YearToDateMetricsStrip
+          año={año}
+          mesHasta={yearTotalsMesHasta}
+          totals={yearTotals}
+          isLoading={isYearTotalsLoading}
+          errorMessage={yearTotalsErrorMessage}
+          onRetry={onRetryYearTotals}
+        />
 
         <FlowTrendChart profileId={profileId} año={año} mes={mes} regimenFiscal={regimenFiscal} />
 

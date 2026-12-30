@@ -6,13 +6,18 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ErrorState } from '@/components/common/ErrorState';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { getExpensesClient } from '@/lib/api/expenses.client';
-import { getInvoicesClient, getMetricsClient } from '@/lib/api/invoices.client';
+import {
+  getInvoicesClient,
+  getMetricsClient,
+  getMetricsRangeTotalsClient,
+} from '@/lib/api/invoices.client';
 import {
   getDashboardHomeReplaceSearch,
   resolveDashboardListFilters,
 } from '@/lib/navigation/resolve-dashboard-list-filters';
 import { useDashboardHomeFiltersUrlRestoreRef } from '@/lib/navigation/use-dashboard-home-filters-url-restore-ref';
 import { dashboardHeavyQueryOptions } from '@/lib/query/dashboard-home-query';
+import { metricsRangeTotalsQueryKey } from '@/lib/query/query-keys';
 import {
   getCurrentUserDisplayName,
   useHydratedCurrentUser,
@@ -21,7 +26,8 @@ import { profilesQueryOptions } from '@/lib/query/profiles-query';
 import type { GetExpensesResponse } from '@/lib/types/expenses';
 import type { GetInvoicesResponse } from '@/lib/types/invoices';
 import type { GetProfilesResponse } from '@/lib/types/profiles';
-import type { PeriodMetricsResponse } from '@/lib/types/metrics';
+import type { MetricsRangeTotalsResponse, PeriodMetricsResponse } from '@/lib/types/metrics';
+import { getYearToDateMetricsRange } from '@/lib/utils/metrics-year-range';
 import { DashboardHomeView } from './DashboardHomeView';
 import { DashboardHeader } from './DashboardHeader';
 import { DashboardSelectProfilePrompt } from './DashboardSelectProfilePrompt';
@@ -74,6 +80,36 @@ export function DashboardHomePageClient() {
     queryFn: () =>
       getMetricsClient(filters!.profileId, filters!.mes, filters!.año, filters!.regimen_fiscal),
     enabled: canFetchData,
+    placeholderData: keepPreviousData,
+    ...dashboardHeavyQueryOptions,
+  });
+
+  const yearToDateRange =
+    filters?.año === undefined ? null : getYearToDateMetricsRange(filters.año);
+
+  const {
+    data: yearTotals,
+    error: yearTotalsError,
+    isLoading: isYearTotalsLoading,
+    isFetching: isYearTotalsFetching,
+    refetch: refetchYearTotals,
+  } = useQuery<MetricsRangeTotalsResponse, Error>({
+    queryKey: metricsRangeTotalsQueryKey(
+      filters?.profileId,
+      filters?.año ?? 0,
+      yearToDateRange?.mesHasta ?? 0,
+      filters?.regimen_fiscal
+    ),
+    queryFn: () =>
+      getMetricsRangeTotalsClient({
+        mesDesde: yearToDateRange!.mesDesde,
+        añoDesde: yearToDateRange!.añoDesde,
+        mesHasta: yearToDateRange!.mesHasta,
+        añoHasta: yearToDateRange!.añoHasta,
+        profileId: filters!.profileId,
+        regimenFiscal: filters!.regimen_fiscal,
+      }),
+    enabled: canFetchData && yearToDateRange !== null,
     placeholderData: keepPreviousData,
     ...dashboardHeavyQueryOptions,
   });
@@ -136,6 +172,7 @@ export function DashboardHomePageClient() {
 
   const isContentUpdating =
     (isMetricsFetching && !isMetricsLoading) ||
+    (isYearTotalsFetching && !isYearTotalsLoading) ||
     (isInvoicesFetching && !isInvoicesLoading) ||
     (isExpensesFetching && !isExpensesLoading);
 
@@ -198,6 +235,13 @@ export function DashboardHomePageClient() {
         año={filters.año}
         regimenFiscal={filters.regimen_fiscal}
         metrics={metrics}
+        yearTotals={yearTotals}
+        yearTotalsMesHasta={yearToDateRange?.mesHasta ?? filters.mes}
+        isYearTotalsLoading={isYearTotalsLoading && yearTotals === undefined}
+        yearTotalsErrorMessage={yearTotalsError?.message ?? null}
+        onRetryYearTotals={() => {
+          void refetchYearTotals();
+        }}
         isContentUpdating={isContentUpdating}
         invoices={invoicesData?.data}
         isInvoicesLoading={isInvoicesLoading}

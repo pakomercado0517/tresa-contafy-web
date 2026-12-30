@@ -22,6 +22,7 @@ import {
   listFiltersQueryMatchesUrl,
 } from '@/lib/navigation/resolve-dashboard-list-filters';
 import { getCurrentMonthYearInAppTimezone } from '@/lib/utils/app-calendar';
+import { dashboardHomeQueryKey } from '@/lib/query/query-keys';
 import type { Invoice } from '@/lib/types/invoices';
 import type { Profile } from '@/lib/types/profiles';
 import type { ManualIncome } from '@/lib/types/manual-incomes';
@@ -221,6 +222,7 @@ export function useInvoicesListViewModel({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['manual-incomes'] });
       queryClient.invalidateQueries({ queryKey: ['invoice-metrics'] });
+      queryClient.invalidateQueries({ queryKey: dashboardHomeQueryKey });
       setAddManualIncomeOpen(false);
       resetManualIncomeForm();
     },
@@ -237,6 +239,7 @@ export function useInvoicesListViewModel({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['manual-incomes'] });
       queryClient.invalidateQueries({ queryKey: ['invoice-metrics'] });
+      queryClient.invalidateQueries({ queryKey: dashboardHomeQueryKey });
       setEditingManualIncome(null);
       resetManualIncomeForm();
     },
@@ -569,6 +572,7 @@ export function useInvoicesListViewModel({
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['invoices'] }),
         queryClient.invalidateQueries({ queryKey: ['invoice-metrics'] }),
+        queryClient.invalidateQueries({ queryKey: dashboardHomeQueryKey }),
       ]);
     } catch (error) {
       setDeleteError(getInvoiceDeleteErrorMessage(error));
@@ -602,6 +606,7 @@ export function useInvoicesListViewModel({
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['manual-incomes'] }),
         queryClient.invalidateQueries({ queryKey: ['invoice-metrics'] }),
+        queryClient.invalidateQueries({ queryKey: dashboardHomeQueryKey }),
       ]);
     } catch (error) {
       setManualIncomeDeleteError(getManualIncomeDeleteErrorMessage(error));

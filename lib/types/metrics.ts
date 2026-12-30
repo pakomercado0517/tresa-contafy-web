@@ -95,6 +95,11 @@ export interface MetricsRangeResponse {
   items: MetricsByMonthItem[];
 }
 
+/** Totales consolidados de un rango (`GET /api/metrics/totals`). */
+export interface MetricsRangeTotalsResponse extends PeriodMetricsResponse {
+  range: MetricsRangeBounds;
+}
+
 export interface GetMetricsRangeParams {
   mesDesde: number;
   añoDesde: number;
