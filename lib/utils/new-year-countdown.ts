@@ -9,6 +9,8 @@ import type {
 export const NEW_YEAR_TIMEZONE = APP_CALENDAR_TIMEZONE;
 export const NEW_YEAR_FINAL_SECONDS = 10;
 export const NEW_YEAR_BRAND_NAME = 'TresA Design';
+/** Activa `/anio-nuevo` solo durante la temporada de Año Nuevo. */
+export const NEW_YEAR_ROUTE_ENABLED = false;
 
 const MS_PER_SECOND = 1000;
 const MS_PER_MINUTE = 60 * MS_PER_SECOND;
